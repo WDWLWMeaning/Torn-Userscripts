@@ -5,7 +5,7 @@ Experimental Tampermonkey userscript that adds a compact sidebar fixed to the ri
 ## Features
 
 - Temporary **Test** button to verify the sidebar is active.
-- **Settings** panel with an `API_URL` textbox. The value is saved locally in Tampermonkey storage but is not currently used to make requests; it is reserved for possible future API integration.
+- **Settings** panel with an `API_URL` textbox and a **Show OC Percentage** toggle. Both are saved locally in Tampermonkey storage. The toggle is a preference; OC data display and API integration are not implemented yet.
 
 ## Install
 

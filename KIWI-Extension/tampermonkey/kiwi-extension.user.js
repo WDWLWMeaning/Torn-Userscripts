@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KIWI-Extension
 // @namespace    https://git.er-ic.ca/Kevin/torn-userscripts
-// @version      0.2.0
+// @version      0.3.0
 // @description  Experimental right-side Torn sidebar with a temporary test button.
 // @match        https://www.torn.com/*
 // @grant        GM_addStyle
@@ -73,14 +73,17 @@
       <h2 id="kiwi-settings-title">KIWI-Extension Settings</h2>
       <label for="kiwi-api-url">API_URL</label>
       <input id="kiwi-api-url" type="text" placeholder="https://example.com/api" autocomplete="off">
+      <label class="kiwi-toggle"><input id="kiwi-show-oc" type="checkbox"> Show OC Percentage</label>
       <div class="kiwi-actions"><button type="button" data-action="cancel">Cancel</button><button type="button" data-action="save">Save</button></div>
     </section>`;
     const input = overlay.querySelector('#kiwi-api-url');
     input.value = GM_getValue('apiUrl', '');
+    overlay.querySelector('#kiwi-show-oc').checked = GM_getValue('showOcPercentage', false);
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay || event.target.closest('[data-action="cancel"]')) overlay.remove();
       if (event.target.closest('[data-action="save"]')) {
         GM_setValue('apiUrl', input.value.trim());
+        GM_setValue('showOcPercentage', overlay.querySelector('#kiwi-show-oc').checked);
         overlay.remove();
       }
     });
