@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KIWI-Extension
 // @namespace    https://git.er-ic.ca/Kevin/torn-userscripts
-// @version      0.4.1
+// @version      0.4.2
 // @description  Experimental right-side Torn sidebar with a temporary test button.
 // @match        https://www.torn.com/*
 // @grant        GM_addStyle
@@ -145,7 +145,7 @@
           const fill = document.createElement('div'); fill.className = 'kiwi-oc-fill'; fill.style.width = `${pct}%`;
           track.append(fill); cell.append(track);
           const lastAction = row.nextElementSibling?.matches('.tt-last-action') ? row.nextElementSibling : null;
-          if (lastAction) lastAction.insertAdjacentElement('afterend', cell);
+          if (lastAction) row.insertAdjacentElement('afterend', cell);
           else row.insertAdjacentElement('afterend', cell);
         });
       },
