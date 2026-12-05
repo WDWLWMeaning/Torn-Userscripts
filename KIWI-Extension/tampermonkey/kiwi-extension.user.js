@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KIWI-Extension
 // @namespace    https://git.er-ic.ca/Kevin/torn-userscripts
-// @version      0.4.6
+// @version      0.4.7
 // @description  Experimental right-side Torn sidebar with a temporary test button.
 // @match        https://www.torn.com/*
 // @grant        GM_addStyle
@@ -50,6 +50,7 @@
     #${SETTINGS_ID} .kiwi-toggle { display:flex; align-items:center; gap:8px; margin-top:14px; }
     #${SETTINGS_ID} .kiwi-toggle input { width:auto; }
     .${OC_CELL_CLASS} { color:#fff; font:12px Arial,sans-serif; margin:4px 0 4px 12px; }
+    li.table-row > .${OC_CELL_CLASS} { display:block !important; width:auto !important; padding:4px 8px 4px 12px !important; box-sizing:border-box; }
     li.table-row.${OC_CELL_CLASS} { display:block !important; width:auto !important; min-height:0 !important; padding:4px 8px 4px 12px !important; box-sizing:border-box; }
     .tt-last-action + .${OC_CELL_CLASS} { margin-top:4px; }
     .${OC_CELL_CLASS} { display:block; color:#fff; font:12px Arial,sans-serif; margin:4px 0; padding:4px 8px 4px 12px; box-sizing:border-box; }
@@ -122,7 +123,7 @@
   if (GM_getValue('showOcPercentage', false)) refreshOcActivity();
 
   function refreshOcActivity() {
-    if (!GM_getValue('showOcPercentage', false)) { document.querySelectorAll(`.${OC_ROW_CLASS}`).forEach((el) => el.remove()); return; }
+    if (!GM_getValue('showOcPercentage', false)) { document.querySelectorAll(`.${OC_CELL_CLASS}`).forEach((el) => el.remove()); return; }
     const base = GM_getValue('apiUrl', '').trim().replace(/\/+$/, '');
     const token = GM_getValue('apiToken', '').trim();
     if (!base || !token || !location.pathname.includes('factions.php')) return;
@@ -134,14 +135,13 @@
         const byId = new Map(data.rows.map((entry) => [String(entry.player_id), entry]));
         const table = document.querySelector('.f-war-list.members-list .table-body');
         if (!table) return;
-        const members = new Map();
+        table.querySelectorAll(`li.table-row.${OC_CELL_CLASS}`).forEach((el) => el.remove());
         table.querySelectorAll('li.table-row').forEach((row) => {
           const href = row.querySelector('a[href*="profiles.php?XID="]')?.getAttribute('href') || '';
           const match = href.match(/[?&]XID=(\d+)/);
           const activity = match && byId.get(match[1]);
           if (!activity) return;
           const playerId = match[1];
-          const group = document.createElement('div'); group.className = OC_ROW_CLASS; group.dataset.playerId = playerId;
           const cell = document.createElement('div'); cell.className = OC_CELL_CLASS;
           const pct = Math.max(0, Math.min(100, Number(activity.pct) * 100 || 0));
           cell.title = `Time in OCs: ${Math.round(Number(activity.inOcS) || 0)} seconds of ${Math.round(Number(activity.periodS) || 0)} tracked seconds`;
@@ -149,13 +149,7 @@
           const track = document.createElement('div'); track.className = 'kiwi-oc-track';
           const fill = document.createElement('div'); fill.className = 'kiwi-oc-fill'; fill.style.width = `${pct}%`;
           track.append(fill); cell.append(track);
-          group.append(cell);
-          members.set(playerId, { row, group });
-        });
-        // Put the OC detail inside member content so Torn cannot sort it independently.
-        members.forEach(({ row, group }) => {
-          const content = row.querySelector('.table-cell.member');
-          if (content) content.append(group);
+          row.append(cell);
         });
       },
       onerror() { console.warn('KIWI: OC activity request failed'); }
