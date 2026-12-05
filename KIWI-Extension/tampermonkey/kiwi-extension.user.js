@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KIWI-Extension
 // @namespace    https://git.er-ic.ca/Kevin/torn-userscripts
-// @version      0.4.2
+// @version      0.4.3
 // @description  Experimental right-side Torn sidebar with a temporary test button.
 // @match        https://www.torn.com/*
 // @grant        GM_addStyle
@@ -49,6 +49,7 @@
     #${SETTINGS_ID} .kiwi-toggle { display:flex; align-items:center; gap:8px; margin-top:14px; }
     #${SETTINGS_ID} .kiwi-toggle input { width:auto; }
     .${OC_CELL_CLASS} { color:#fff; font:12px Arial,sans-serif; margin:4px 0 4px 12px; }
+    li.table-row.${OC_CELL_CLASS} { display:block !important; width:auto !important; min-height:0 !important; padding:4px 8px 4px 12px !important; box-sizing:border-box; }
     .tt-last-action + .${OC_CELL_CLASS} { margin-top:4px; }
     .${OC_CELL_CLASS} .kiwi-oc-track { height:6px; background:#000; border:1px solid #fff; margin-top:3px; }
     .${OC_CELL_CLASS} .kiwi-oc-fill { height:100%; background:#fff; }
@@ -136,17 +137,16 @@
           const match = href.match(/[?&]XID=(\d+)/);
           const activity = match && byId.get(match[1]);
           if (!activity) return;
-          let cell = row.querySelector(`.${OC_CELL_CLASS}`);
-          if (!cell) { cell = document.createElement('div'); cell.className = OC_CELL_CLASS; }
+          let cell = row.parentElement.querySelector(`:scope > li.${OC_CELL_CLASS}[data-player-id="${match[1]}"]`);
+          if (!cell) { cell = document.createElement('li'); cell.className = `table-row ${OC_CELL_CLASS}`; cell.dataset.playerId = match[1]; }
           const pct = Math.max(0, Math.min(100, Number(activity.pct) * 100 || 0));
           cell.textContent = `OC activity · ${pct.toFixed(1)}% (${Number(activity.crimes) || 0} crimes / ${days}d)`;
           cell.title = `Time in OCs: ${Math.round(Number(activity.inOcS) || 0)} seconds of ${Math.round(Number(activity.periodS) || 0)} tracked seconds`;
+          cell.replaceChildren(document.createTextNode(`OC activity · ${pct.toFixed(1)}% (${Number(activity.crimes) || 0} crimes / ${days}d)`));
           const track = document.createElement('div'); track.className = 'kiwi-oc-track';
           const fill = document.createElement('div'); fill.className = 'kiwi-oc-fill'; fill.style.width = `${pct}%`;
           track.append(fill); cell.append(track);
-          const lastAction = row.nextElementSibling?.matches('.tt-last-action') ? row.nextElementSibling : null;
-          if (lastAction) row.insertAdjacentElement('afterend', cell);
-          else row.insertAdjacentElement('afterend', cell);
+          row.insertAdjacentElement('afterend', cell);
         });
       },
       onerror() { console.warn('KIWI: OC activity request failed'); }
