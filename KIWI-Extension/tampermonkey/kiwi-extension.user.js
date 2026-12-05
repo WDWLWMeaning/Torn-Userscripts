@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         KIWI-Extension
 // @namespace    https://git.er-ic.ca/Kevin/torn-userscripts
-// @version      0.4.0
+// @version      0.4.1
 // @description  Experimental right-side Torn sidebar with a temporary test button.
 // @match        https://www.torn.com/*
 // @grant        GM_addStyle
@@ -49,6 +49,7 @@
     #${SETTINGS_ID} .kiwi-toggle { display:flex; align-items:center; gap:8px; margin-top:14px; }
     #${SETTINGS_ID} .kiwi-toggle input { width:auto; }
     .${OC_CELL_CLASS} { color:#fff; font:12px Arial,sans-serif; margin:4px 0 4px 12px; }
+    .tt-last-action + .${OC_CELL_CLASS} { margin-top:4px; }
     .${OC_CELL_CLASS} .kiwi-oc-track { height:6px; background:#000; border:1px solid #fff; margin-top:3px; }
     .${OC_CELL_CLASS} .kiwi-oc-fill { height:100%; background:#fff; }
     #${SETTINGS_ID} input { width: 100%; box-sizing: border-box; padding: 8px;
@@ -94,7 +95,6 @@
     overlay.querySelector('#kiwi-show-oc').checked = GM_getValue('showOcPercentage', false);
     overlay.querySelector('#kiwi-api-token').value = GM_getValue('apiToken', '');
     overlay.querySelector('#kiwi-oc-days').value = GM_getValue('ocDays', DEFAULT_DAYS);
-    overlay.querySelector('#kiwi-show-oc').checked = GM_getValue('showOcPercentage', false);
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay || event.target.closest('[data-action="cancel"]')) overlay.remove();
       if (event.target.closest('[data-action="save"]')) {
@@ -103,6 +103,7 @@
         GM_setValue('apiToken', overlay.querySelector('#kiwi-api-token').value.trim());
         GM_setValue('ocDays', Math.max(1, Math.min(3650, Number(overlay.querySelector('#kiwi-oc-days').value) || DEFAULT_DAYS)));
         overlay.remove();
+        refreshOcActivity();
       }
     });
     document.addEventListener('keydown', function onEscape(event) {
@@ -136,13 +137,16 @@
           const activity = match && byId.get(match[1]);
           if (!activity) return;
           let cell = row.querySelector(`.${OC_CELL_CLASS}`);
-          if (!cell) { cell = document.createElement('div'); cell.className = OC_CELL_CLASS; row.append(cell); }
+          if (!cell) { cell = document.createElement('div'); cell.className = OC_CELL_CLASS; }
           const pct = Math.max(0, Math.min(100, Number(activity.pct) * 100 || 0));
           cell.textContent = `OC activity · ${pct.toFixed(1)}% (${Number(activity.crimes) || 0} crimes / ${days}d)`;
           cell.title = `Time in OCs: ${Math.round(Number(activity.inOcS) || 0)} seconds of ${Math.round(Number(activity.periodS) || 0)} tracked seconds`;
           const track = document.createElement('div'); track.className = 'kiwi-oc-track';
           const fill = document.createElement('div'); fill.className = 'kiwi-oc-fill'; fill.style.width = `${pct}%`;
           track.append(fill); cell.append(track);
+          const lastAction = row.nextElementSibling?.matches('.tt-last-action') ? row.nextElementSibling : null;
+          if (lastAction) lastAction.insertAdjacentElement('afterend', cell);
+          else row.insertAdjacentElement('afterend', cell);
         });
       },
       onerror() { console.warn('KIWI: OC activity request failed'); }
